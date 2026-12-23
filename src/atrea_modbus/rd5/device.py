@@ -9,7 +9,14 @@ from modbus_connection.model import Device, Raw, UpdateReport, read_optional
 
 from .alarms import Alarms
 from .control import Control
-from .enums import ControlSource, FanRegulation, OperatingMode, R5Power, Season
+from .enums import (
+    ControlSource,
+    FanRegulation,
+    HeaterInputFunction,
+    OperatingMode,
+    R5Power,
+    Season,
+)
 from .identity import Firmware, Identity
 from .outputs import DigitalInputs, Outputs
 from .sensors import (
@@ -24,6 +31,7 @@ from .settings import (
     RESET_FILTER_INTERVAL_COIL,
     BmsTemperatures,
     Configuration,
+    HeaterInputs,
     HeatStorage,
     R5Flows,
     Settings,
@@ -44,7 +52,14 @@ READINGS = (
 )
 SETTINGS = ("settings", "heat_storage", "mode_limits")
 # The identity is left out of a raw dump: it holds the production number.
-ALL = ("firmware", "configuration", "r5_flows", *READINGS, *SETTINGS)
+ALL = (
+    "firmware",
+    "configuration",
+    "r5_flows",
+    "heater_inputs",
+    *READINGS,
+    *SETTINGS,
+)
 
 _VENTILATION = (
     R5Power.VENTILATION_MIN,
@@ -122,6 +137,7 @@ class AtreaRD5(Device):
         self.rg_inputs: BoardInputs | None = None
         self.tz_inputs: BoardInputs | None = None
         self.heat_storage: HeatStorage | None = None
+        self.heater_inputs: HeaterInputs | None = None
 
     async def _async_setup(self) -> None:
         """Read what never changes, and settle which sub-systems this unit has."""
@@ -140,6 +156,7 @@ class AtreaRD5(Device):
         # The heat storage tank is wired to one of the extension boards.
         if self.rg_inputs or self.tz_inputs:
             self.heat_storage = HeatStorage(unit)
+            self.heater_inputs = await read_optional(HeaterInputs(unit))
 
     async def async_update_readings(self) -> UpdateReport:
         """Refresh what the unit measures and does."""
@@ -193,6 +210,26 @@ class AtreaRD5(Device):
     def storage_inputs(self) -> BoardInputs | None:
         """The board whose T1 and T2 measure the heat storage tank."""
         return self.tz_inputs or self.rg_inputs
+
+    def heater_takes_requests(self, number: int) -> bool | None:
+        """Whether the unit acts on a request for heating rod 1 or 2.
+
+        It does when the input of the rod is set up for photovoltaic power.
+        With another function the unit keeps the request and ignores it.
+        ``None`` when the unit does not tell. Read once at setup.
+        """
+        if number not in (1, 2):
+            raise ValueError(f"there is no heating rod {number}")
+        if self.heater_inputs is None:
+            return None
+        inputs = self.heater_inputs
+        function = inputs.heater_1 if number == 1 else inputs.heater_2
+        if function is None:
+            return None
+        return function in (
+            HeaterInputFunction.PHOTOVOLTAIC,
+            HeaterInputFunction.PHOTOVOLTAIC_INDEPENDENT,
+        )
 
     @property
     def available_modes(self) -> tuple[OperatingMode, ...]:

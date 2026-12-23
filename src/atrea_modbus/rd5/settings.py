@@ -7,6 +7,7 @@ from modbus_connection.model import Component, boolean, coil, enum, gauge, integ
 from .enums import (
     Cooling,
     FanRegulation,
+    HeaterInputFunction,
     IndoorTemperatureSource,
     PrimaryHeating,
     SeasonMode,
@@ -97,13 +98,27 @@ class HeatStorage(Component):
     """The integrated heat storage tank, "IZT" (table 8)."""
 
     electric_heater_1 = boolean(12914, writable=True)
-    """Electric heating rod 1, for example to use photovoltaic surplus."""
+    """Request for electric heating rod 1, for example for photovoltaic surplus.
+
+    See ``AtreaRD5.heater_takes_requests``. The unit keeps the value in any case.
+    """
     electric_heater_2 = boolean(12915, writable=True)
-    """Electric heating rod 2."""
+    """Request for electric heating rod 2."""
     target_top = gauge(12925, 0.1, unit="°C", writable=_storage_temperature)
     """Tp1: requested temperature at the top of the tank, by sensor T1."""
     target_middle = gauge(12928, 0.1, unit="°C", writable=_storage_temperature)
     """Tp2: requested temperature in the middle of the tank, by sensor T2."""
+
+
+class HeaterInputs(Component):
+    """What the board inputs IN1 and IN2 do for the heating rods.
+
+    Service parameters 9.1.21 and 9.1.22. The web interface of the unit names
+    these registers.
+    """
+
+    heater_1 = enum(12923, HeaterInputFunction)
+    heater_2 = enum(12924, HeaterInputFunction)
 
 
 class BmsTemperatures(Component):

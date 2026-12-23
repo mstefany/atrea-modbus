@@ -74,6 +74,26 @@ async def test_heat_storage_follows_the_fitted_board(device: AtreaRD5) -> None:
     assert device.heat_storage.electric_heater_2 is True
 
 
+async def test_only_a_heater_set_up_for_photovoltaic_power_takes_requests(
+    unit: MockModbusUnit,
+) -> None:
+    device = AtreaRD5(unit)
+    assert device.heater_takes_requests(1) is None
+    await device.async_update()
+    # As on the unit: input 1 blocks its heater, input 2 is for photovoltaics.
+    assert device.heater_takes_requests(1) is False
+    assert device.heater_takes_requests(2) is True
+    with pytest.raises(ValueError):
+        device.heater_takes_requests(3)
+
+    unit.holding[12923] = 2
+    unit.holding[12924] = 99
+    device = AtreaRD5(unit)
+    await device.async_update()
+    assert device.heater_takes_requests(1) is True
+    assert device.heater_takes_requests(2) is None
+
+
 async def test_unit_without_boards_has_no_heat_storage(unit: MockModbusUnit) -> None:
     unit.discrete[10212] = False
     device = AtreaRD5(unit)

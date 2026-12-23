@@ -78,6 +78,7 @@ asyncio.run(main())
 | `settings` | Season mode and its changeover temperature |
 | `configuration` | Service settings that describe the installation; read once |
 | `heat_storage` | Integrated heat storage tank: targets and electric heaters; `None` if not fitted |
+| `heater_inputs` | What the board inputs of the electric heaters do (service parameters 9.1.21 and 9.1.22). `heater_takes_requests()` tells whether a request for a heater has an effect |
 | `tz_inputs`, `rg_inputs` | Inputs of the RD5-TZ and RD5-RG boards; `None` if not fitted |
 | `bms_temperatures` | Room and outdoor temperature sent to the unit from outside |
 

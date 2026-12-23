@@ -159,3 +159,21 @@ class ForcedState(IntEnum):
     HEAT_PUMP_DEFROSTING_2 = 30
     FILTER_TEST = 31
     PERIODIC_VENTILATION = 32
+
+
+class HeaterInputFunction(IntEnum):
+    """What the board input of an electric heating rod does: H12923, H12924.
+
+    The unit takes a request for a rod over Modbus only when its input is set
+    up for photovoltaic power. The source tables do not list the numbers:
+    1 and 3 are confirmed on a DUPLEX RB5, 0 and 2 follow the order of the
+    options in the help text of the unit.
+    """
+
+    NONE = 0
+    BLOCK = 1
+    """An open input blocks the rod; the unit decides when it heats."""
+    PHOTOVOLTAIC = 2
+    """A closed input or a request switches the rod on and blocks other heating."""
+    PHOTOVOLTAIC_INDEPENDENT = 3
+    """The same, without blocking the other heating."""

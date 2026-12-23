@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "atrea-modbus"
-version = "0.1.0"
+version = "0.2.0"
 description = "Read and control Atrea ventilation units over Modbus as typed Python objects."
 readme = "README.md"
 requires-python = ">=3.12"
