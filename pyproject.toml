@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Read and control Atrea ventilation units over Modbus as typed Python objects."
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "atrea-modbus contributors" }]
 keywords = ["modbus", "atrea", "duplex", "rd5", "ventilation", "hvac", "home-assistant"]
 classifiers = [
@@ -22,6 +23,8 @@ dependencies = ["modbus-connection[tmodbus]>=4.12.7"]
 
 [project.urls]
 Homepage = "https://github.com/mstefany/atrea-modbus"
+Issues = "https://github.com/mstefany/atrea-modbus/issues"
+Changelog = "https://github.com/mstefany/atrea-modbus/releases"
 
 [dependency-groups]
 dev = [
@@ -30,6 +33,10 @@ dev = [
     "pytest-asyncio>=0.24",
     "ruff>=0.6",
 ]
+
+# Name what goes in: a local docs folder may hold documents of Atrea.
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "tests", "script", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/atrea_modbus"]

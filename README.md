@@ -21,6 +21,12 @@ an integrated heat storage tank, firmware 2.03.41. Other RD5 units should work
 for everything that does not depend on the R_5 series, but nobody has tested
 them yet.
 
+## Install
+
+```bash
+pip install atrea-modbus
+```
+
 ## Before you start
 
 Enable Modbus TCP on the unit: service parameter **3.15.1 Modbus TCP**. The
@@ -174,6 +180,10 @@ uv sync
 uv run pytest
 uv run ruff format --check . && uv run ruff check . && uv run mypy
 ```
+
+To release, set the version in `pyproject.toml`, and publish a GitHub release
+with the tag `v<version>`. The workflow `publish.yml` checks the tag, builds the
+package and publishes it to PyPI.
 
 ## Trademarks
 
