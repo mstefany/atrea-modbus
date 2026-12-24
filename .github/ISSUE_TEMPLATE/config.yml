@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problem in Home Assistant
+    url: https://github.com/mstefany/ha-atrea/issues/new/choose
+    about: Do you use the unit in Home Assistant? Report the problem at the integration.

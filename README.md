@@ -182,6 +182,9 @@ uv run pytest
 uv run ruff format --check . && uv run ruff check . && uv run mypy
 ```
 
+Changes go to `main` through a pull request. GitHub also runs the tests of
+[ha-atrea](https://github.com/mstefany/ha-atrea) with the changed library.
+
 To release, set the version in `pyproject.toml`, and publish a GitHub release
 with the tag `v<version>`. The workflow `publish.yml` checks the tag, builds the
 package and publishes it to PyPI.

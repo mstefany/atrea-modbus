@@ -1,0 +1,53 @@
+name: Needs info
+
+# Only issues with the label "needs-info" are reminded and closed. No other
+# issue closes by itself.
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  remind:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/stale@v11
+        with:
+          only-issue-labels: needs-info
+          stale-issue-label: stale
+          days-before-issue-stale: 14
+          days-before-issue-close: 14
+          close-issue-reason: not_planned
+          stale-issue-message: >
+            This issue waits for the information asked for above. Without an
+            answer it closes in 14 days. A comment from its author keeps it open.
+          close-issue-message: >
+            Closed, because the information asked for did not arrive. Add it in
+            a comment, and the issue can be opened again.
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+
+  answered:
+    # The author of the issue answered: take the labels off.
+    if: >-
+      github.event_name == 'issue_comment'
+      && !github.event.issue.pull_request
+      && github.event.comment.user.id == github.event.issue.user.id
+      && contains(github.event.issue.labels.*.name, 'needs-info')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Remove the labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue edit "$ISSUE" --remove-label needs-info --remove-label stale

@@ -33,3 +33,28 @@ jobs:
         run: uv sync
       - name: Run tests
         run: uv run pytest
+
+  integration:
+    # Tells before a release whether the Home Assistant integration still works.
+    # Not a required check: a planned breaking change fails here.
+    name: Tests of ha-atrea
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: atrea-modbus
+      - uses: actions/checkout@v4
+        with:
+          repository: mstefany/ha-atrea
+          path: ha-atrea
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the integration's dependencies
+        run: pip install -r ha-atrea/requirements_test.txt
+      - name: Replace the released library with this one
+        run: pip install --force-reinstall --no-deps ./atrea-modbus
+      - name: Run tests
+        working-directory: ha-atrea
+        # tests/test_versions.py compares released versions, which do not matter here.
+        run: python -m pytest -q -n auto --ignore tests/test_versions.py

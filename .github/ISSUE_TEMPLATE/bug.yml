@@ -1,0 +1,45 @@
+name: Problem in the library
+description: For those who use atrea-modbus from Python
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do you use Home Assistant? Report the problem at [ha-atrea](https://github.com/mstefany/ha-atrea/issues/new/choose) instead.
+        You can write in English, Czech or Slovak. Issues are public: leave out the production number of the unit. Units with **aMotion** control are not supported.
+  - type: input
+    id: model
+    attributes:
+      label: Unit
+      description: The model, and what is connected to it (heat pump, heat storage tank, second zone).
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware of the unit
+      placeholder: 2.03.41
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of atrea-modbus
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: dump
+    attributes:
+      label: Raw registers
+      description: >-
+        The output of "uv run script/query.py ADDRESS --raw", as an attached file. It leaves the
+        production number out. If the unit cannot be read, write that instead.
+    validations:
+      required: true
