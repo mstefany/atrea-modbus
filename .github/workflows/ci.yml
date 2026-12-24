@@ -13,7 +13,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - name: Install dependencies
         run: uv sync
@@ -27,7 +27,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - name: Install dependencies
         run: uv sync
@@ -40,10 +40,10 @@ jobs:
     name: Tests of ha-atrea
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: atrea-modbus
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: mstefany/ha-atrea
           path: ha-atrea
